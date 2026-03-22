@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Taxi 77 — Vocal IA v2</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --noir: #0a0a0a;
+  --jaune: #f5c400;
+  --vert: #25D366;
+  --bleu: #3b82f6;
+  --rouge: #e63946;
+  --orange: #f97316;
+  --gris: #161616;
+  --gris2: #222;
+  --gris3: #333;
+  --blanc: #f0f0e8;
+  --texte: #888;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+body { background: var(--noir); color: var(--blanc); font-family: 'DM Mono', monospace; min-height: 100vh; padding-bottom: 60px; }
+
+header { background: var(--jaune); padding: 14px 18px; display: flex; align-items: center; gap: 12px; position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 20px rgba(245,196,0,0.3); }
+.logo-icon { width: 38px; height: 38px; background: var(--noir); border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 18px; }
+header h1 { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 1rem; color: var(--noir); line-height: 1.1; }
+header h1 span { display: block; font-size: 0.58rem; font-weight: 400; font-family: 'DM Mono', monospace; color: #555; }
+.header-v { margin-left: auto; background: var(--noir); color: var(--jaune); font-size: 0.6rem; padding: 3px 8px; border-radius: 20px; font-family: 'Syne', sans-serif; font-weight: 700; }
+
+.main { padding: 16px; }
+
+.num-card { background: var(--gris); border: 1px solid var(--gris3); border-radius: 12px; padding: 14px; margin-bottom: 16px; }
+.num-card label { font-size: 0.6rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--texte); display: block; margin-bottom: 6px; }
+.num-card input { background: var(--gris2); border: 1px solid var(--gris3); border-radius: 8px; padding: 10px 12px; color: var(--blanc); font-family: 'DM Mono', monospace; font-size: 0.85rem; outline: none; width: 100%; }
+.num-card input:focus { border-color: var(--jaune); }
+
+/* MICRO */
+.micro-zone { display: flex; flex-direction: column; align-items: center; padding: 20px 16px; }
+.micro-hint { font-size: 0.72rem; color: var(--texte); text-align: center; margin-bottom: 20px; line-height: 1.8; max-width: 320px; }
+.micro-hint strong { color: var(--jaune); }
+.micro-hint em { color: var(--blanc); font-style: normal; background: var(--gris2); padding: 2px 8px; border-radius: 4px; display: inline-block; }
+
+.btn-micro { width: 140px; height: 140px; border-radius: 50%; background: var(--jaune); border: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; cursor: pointer; transition: all 0.2s; box-shadow: 0 8px 30px rgba(245,196,0,0.25); }
+.btn-micro .mic-icon { font-size: 3rem; }
+.btn-micro .mic-label { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 0.68rem; color: var(--noir); letter-spacing: 0.06em; }
+.btn-micro:active { transform: scale(0.95); }
+.btn-micro.recording { background: var(--rouge); animation: pulse 1.2s infinite; }
+.btn-micro.thinking { background: var(--bleu); }
+@keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(230,57,70,0.5); } 70% { box-shadow: 0 0 0 28px rgba(230,57,70,0); } 100% { box-shadow: 0 0 0 0 rgba(230,57,70,0); } }
+
+.status-text { margin-top: 14px; font-size: 0.75rem; color: var(--texte); text-align: center; min-height: 22px; }
+.status-text.active { color: var(--rouge); }
+.status-text.thinking { color: var(--bleu); }
+.status-text.ok { color: var(--vert); }
+
+.transcript-box { background: var(--gris); border: 1px dashed var(--gris3); border-radius: 10px; padding: 12px 14px; margin-bottom: 14px; display: none; font-size: 0.78rem; color: var(--blanc); line-height: 1.6; font-style: italic; }
+.transcript-box.visible { display: block; }
+.t-label { font-size: 0.58rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--texte); margin-bottom: 6px; font-style: normal; }
+
+.card { background: var(--gris); border-radius: 14px; padding: 18px; border: 1px solid var(--gris3); margin-bottom: 14px; display: none; }
+.card.visible { display: block; animation: fadeUp 0.35s ease; }
+@keyframes fadeUp { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+.card-title { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 0.82rem; color: var(--jaune); margin-bottom: 14px; }
+
+.field { margin-bottom: 12px; }
+.field label { display: block; font-size: 0.58rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--texte); margin-bottom: 5px; }
+.field input, .field select { width: 100%; background: var(--gris2); border: 1px solid var(--gris3); border-radius: 8px; padding: 10px 12px; color: var(--blanc); font-family: 'DM Mono', monospace; font-size: 0.85rem; outline: none; transition: border-color 0.2s; -webkit-appearance: none; }
+.field input:focus, .field select:focus { border-color: var(--jaune); }
+.row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+.badge-immediat { display: inline-block; background: var(--orange); color: white; font-size: 0.65rem; padding: 2px 8px; border-radius: 20px; font-family: 'Syne', sans-serif; font-weight: 700; margin-left: 6px; vertical-align: middle; }
+
+.toggle-group { display: flex; gap: 6px; flex-wrap: wrap; }
+.toggle-btn { padding: 8px 10px; background: var(--gris2); border: 1px solid var(--gris3); border-radius: 8px; color: var(--texte); font-family: 'DM Mono', monospace; font-size: 0.72rem; cursor: pointer; transition: all 0.15s; flex: 1; text-align: center; min-width: 60px; }
+.toggle-btn.on { background: var(--jaune); color: var(--noir); border-color: var(--jaune); font-weight: 600; }
+
+/* GMAIL */
+.gmail-zone { margin-top: 8px; }
+.gmail-btn { width: 100%; padding: 11px; background: var(--gris2); border: 1px solid var(--gris3); border-radius: 8px; color: var(--texte); font-family: 'DM Mono', monospace; font-size: 0.78rem; cursor: pointer; transition: all 0.2s; display: flex; align-items: center; justify-content: center; gap: 8px; }
+.gmail-btn:active { background: var(--gris3); }
+.gmail-btn.connected { border-color: var(--vert); color: var(--vert); }
+.gmail-result { background: var(--gris2); border: 1px solid var(--vert); border-radius: 8px; padding: 10px 12px; margin-top: 8px; font-size: 0.78rem; display: none; }
+.gmail-result.visible { display: block; animation: fadeUp 0.3s ease; }
+.gr-name { font-family: 'Syne', sans-serif; font-weight: 700; color: var(--blanc); margin-bottom: 4px; }
+.gr-tel { color: var(--vert); margin-bottom: 2px; }
+.gr-adr { color: var(--texte); font-size: 0.7rem; }
+.gr-loading { color: var(--bleu); font-size: 0.75rem; text-align: center; padding: 8px; display: none; }
+.gr-loading.visible { display: block; }
+
+.msg-label { font-size: 0.6rem; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 8px; }
+.msg-label.pub { color: var(--jaune); }
+.msg-label.priv { color: var(--bleu); }
+.msg-preview { background: var(--noir); border-radius: 10px; padding: 14px; font-size: 0.82rem; line-height: 1.8; white-space: pre-wrap; word-break: break-word; min-height: 60px; }
+.msg-preview.pub { border-left: 3px solid var(--jaune); }
+.msg-preview.priv { border-left: 3px solid var(--bleu); }
+.msg-block { margin-bottom: 16px; }
+
+.btn { width: 100%; padding: 14px; border: none; border-radius: 12px; font-family: 'Syne', sans-serif; font-weight: 700; font-size: 0.9rem; cursor: pointer; transition: all 0.2s; display: flex; align-items: center; justify-content: center; gap: 8px; margin-bottom: 10px; }
+.btn:active { transform: scale(0.97); }
+.btn-jaune { background: var(--jaune); color: var(--noir); }
+.btn-vert { background: var(--vert); color: white; }
+.btn-bleu { background: var(--bleu); color: white; }
+.btn-ghost { background: transparent; color: var(--texte); border: 1px solid var(--gris3); font-size: 0.8rem; }
+.btn-copy { background: var(--gris2); color: var(--blanc); border: 1px solid var(--gris3); padding: 9px; font-size: 0.75rem; width: auto; flex: 1; margin-bottom: 0; }
+.btn-row { display: flex; gap: 8px; margin-top: 10px; margin-bottom: 10px; }
+
+.sep { display: flex; align-items: center; gap: 10px; margin: 14px 0; color: var(--texte); font-size: 0.68rem; }
+.sep::before, .sep::after { content: ''; flex: 1; height: 1px; background: var(--gris3); }
+
+.toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(120px); background: var(--vert); color: white; padding: 12px 24px; border-radius: 30px; font-family: 'Syne', sans-serif; font-weight: 700; font-size: 0.82rem; transition: transform 0.3s; z-index: 999; white-space: nowrap; }
+.toast.show { transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo-icon">🚖</div>
+  <h1>Taxi 77 — Vocal IA
+    <span>Céder une course en 10 secondes</span>
+  </h1>
+  <div class="header-v">v2</div>
+</header>
+
+<div class="main">
+
+  <div class="num-card">
+    <label>Mon numéro (affiché dans le groupe)</label>
+    <input type="tel" id="mon-numero" placeholder="06 XX XX XX XX" oninput="localStorage.setItem('taxi77_num',this.value)">
+  </div>
+
+  <div class="micro-zone">
+    <div class="micro-hint">
+      Parlez naturellement, par exemple :<br>
+      <em>"Client prêt maintenant, Fontainebleau vers Saint-Louis, HDJ, Dupont Martin"</em><br>
+      <em>"PC 14h30 lundi, Melun Corbeil retour HDJ, Madame Leroy"</em>
+    </div>
+    <button class="btn-micro" id="btn-micro" onclick="toggleMicro()">
+      <span class="mic-icon">🎤</span>
+      <span class="mic-label" id="mic-label">PARLER</span>
+    </button>
+    <div class="status-text" id="status-text">Appuyez pour dicter la course</div>
+  </div>
+
+  <div class="transcript-box" id="transcript-box">
+    <div class="t-label">🎤 Ce que j'ai entendu</div>
+    <div id="transcript-text"></div>
+  </div>
+
+  <!-- COURSE -->
+  <div class="card" id="card-course">
+    <div class="card-title">📋 Infos course</div>
+    <div class="row2">
+      <div class="field">
+        <label>Jour</label>
+        <input type="text" id="f-jour" placeholder="Lundi 23">
+      </div>
+      <div class="field">
+        <label>Heure PC <span id="badge-imm" class="badge-immediat" style="display:none">⚡ MAINTENANT</span></label>
+        <input type="text" id="f-heure" placeholder="9h30">
+      </div>
+    </div>
+    <div class="field"><label>Départ</label><input type="text" id="f-depart" placeholder="Fontainebleau"></div>
+    <div class="field"><label>Arrivée</label><input type="text" id="f-arrivee" placeholder="Hôpital Saint-Louis Paris"></div>
+    <div class="field"><label>Distance km — optionnel</label><input type="number" id="f-km" placeholder="75"></div>
+    <div class="field">
+      <label>Type de course</label>
+      <div class="toggle-group" id="tg-type">
+        <div class="toggle-btn on" data-val="HDJ">HDJ</div>
+        <div class="toggle-btn" data-val="Retour HDJ">Retour HDJ</div>
+        <div class="toggle-btn" data-val="Dépose">Dépose</div>
+        <div class="toggle-btn" data-val="Consultation">Consultation</div>
+        <div class="toggle-btn" data-val="Retour">Retour</div>
+      </div>
+    </div>
+    <div class="field">
+      <label>Bon de transport</label>
+      <div class="toggle-group" id="tg-bt">
+        <div class="toggle-btn on" data-val="bt ok">BT ok ✓</div>
+        <div class="toggle-btn" data-val="bt par mail">BT par mail 📧</div>
+        <div class="toggle-btn" data-val="bt à récup.">BT à récup.</div>
+      </div>
+    </div>
+    <div class="field">
+      <label>Prise en charge</label>
+      <div class="toggle-group" id="tg-pec">
+        <div class="toggle-btn on" data-val="100">💯 100%</div>
+        <div class="toggle-btn" data-val="65">65%</div>
+        <div class="toggle-btn" data-val="">Non précisé</div>
+      </div>
+    </div>
+    <div class="field">
+      <label>Fauteuil roulant ?</label>
+      <div class="toggle-group" id="tg-fr">
+        <div class="toggle-btn" data-val="♿ Fauteuil roulant">♿ Oui</div>
+        <div class="toggle-btn on" data-val="">Non</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PATIENT -->
+  <div class="card" id="card-patient">
+    <div class="card-title">👤 Infos patient</div>
+    <div class="field">
+      <label>Nom du patient</label>
+      <input type="text" id="f-patient-nom" placeholder="NOM Prénom">
+    </div>
+
+    <!-- GMAIL SEARCH -->
+    <div class="gmail-zone">
+      <button class="gmail-btn" id="gmail-btn" onclick="chercherGmail()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,12 2,6"/></svg>
+        Chercher dans Gmail
+      </button>
+      <div class="gr-loading" id="gr-loading">🔍 Recherche dans vos emails...</div>
+      <div class="gmail-result" id="gmail-result">
+        <div class="gr-name" id="gr-nom"></div>
+        <div class="gr-tel" id="gr-tel"></div>
+        <div class="gr-adr" id="gr-adr"></div>
+        <button class="btn btn-jaune" style="margin-top:10px;padding:8px;font-size:0.75rem;margin-bottom:0" onclick="utiliserGmail()">✔ Utiliser ces infos</button>
+      </div>
+    </div>
+
+    <div class="field" style="margin-top:12px"><label>📞 Téléphone patient</label><input type="tel" id="f-patient-tel" placeholder="06 XX XX XX XX"></div>
+    <div class="field"><label>📍 Adresse de prise en charge</label><input type="text" id="f-patient-adr" placeholder="12 rue de la Paix, Fontainebleau"></div>
+    <div class="field"><label>ℹ️ Info complémentaire — optionnel</label><input type="text" id="f-patient-info" placeholder="ex: appeler avant, code porte..."></div>
+  </div>
+
+  <div id="zone-generer" style="display:none">
+    <button class="btn btn-jaune" onclick="genererMessages()">⚡ Générer les messages WhatsApp</button>
+  </div>
+
+  <!-- MESSAGES -->
+  <div class="card" id="card-messages">
+    <div class="card-title">✅ Messages prêts</div>
+    <div class="msg-block">
+      <div class="msg-label pub">📢 Message GROUPE (public)</div>
+      <div class="msg-preview pub" id="msg-pub"></div>
+      <div class="btn-row">
+        <button class="btn btn-copy" onclick="copier('msg-pub')">📋 Copier</button>
+        <button class="btn btn-vert" style="flex:3;margin-bottom:0" onclick="waEnvoyer('pub')">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="white"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+          Envoyer au groupe
+        </button>
+      </div>
+    </div>
+    <div class="sep">puis quand un collègue répond</div>
+    <div class="msg-block">
+      <div class="msg-label priv">🔒 Message PRIVÉ chauffeur</div>
+      <div class="msg-preview priv" id="msg-priv"></div>
+      <div class="btn-row">
+        <button class="btn btn-copy" onclick="copier('msg-priv')">📋 Copier</button>
+        <button class="btn btn-bleu" style="flex:3;margin-bottom:0" onclick="waEnvoyer('priv')">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="white"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+          Envoyer en privé
+        </button>
+      </div>
+    </div>
+    <button class="btn btn-ghost" onclick="reset()">🔄 Nouvelle course</button>
+  </div>
+
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+// Init
+const numSave = localStorage.getItem('taxi77_num');
+if (numSave) document.getElementById('mon-numero').value = numSave;
+
+let gmailData = null;
+let isRecording = false;
+let recognition = null;
+let isImmediат = false;
+
+// Toggles
+document.querySelectorAll('.toggle-group').forEach(group => {
+  group.querySelectorAll('.toggle-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      group.querySelectorAll('.toggle-btn').forEach(b => b.classList.remove('on'));
+      btn.classList.add('on');
+    });
+  });
+});
+
+function getToggle(id) {
+  const el = document.querySelector('#' + id + ' .toggle-btn.on');
+  return el ? el.getAttribute('data-val') : '';
+}
+
+function setToggle(id, val) {
+  const btns = document.querySelectorAll('#' + id + ' .toggle-btn');
+  let found = false;
+  btns.forEach(b => {
+    b.classList.remove('on');
+    if (!found && val && b.getAttribute('data-val').toLowerCase().includes(val.toLowerCase())) {
+      b.classList.add('on');
+      found = true;
+    }
+  });
+  if (!found) btns[btns.length - 1].classList.add('on');
+}
+
+// Heure actuelle formatée
+function heureActuelle() {
+  const now = new Date();
+  return now.getHours() + 'h' + String(now.getMinutes()).padStart(2,'0');
+}
+
+function jourActuel() {
+  const jours = ['Dimanche','Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi'];
+  const now = new Date();
+  return jours[now.getDay()] + ' ' + now.getDate();
+}
+
+// MICRO
+function toggleMicro() {
+  isRecording ? stopMicro() : startMicro();
+}
+
+function startMicro() {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) { toast('❌ Utilisez Chrome pour le micro'); return; }
+  recognition = new SR();
+  recognition.lang = 'fr-FR';
+  recognition.continuous = false;
+  recognition.interimResults = false;
+  recognition.onstart = () => {
+    isRecording = true;
+    document.getElementById('btn-micro').className = 'btn-micro recording';
+    document.getElementById('mic-label').textContent = 'STOP';
+    setStatus('🎤 Je vous écoute...', 'active');
+  };
+  recognition.onresult = e => {
+    const texte = e.results[0][0].transcript;
+    document.getElementById('transcript-text').textContent = '"' + texte + '"';
+    document.getElementById('transcript-box').className = 'transcript-box visible';
+    analyserIA(texte);
+  };
+  recognition.onerror = e => {
+    stopMicro();
+    toast(e.error === 'not-allowed' ? '❌ Autorisez le micro' : '❌ Erreur : ' + e.error);
+    setStatus('Réessayez', '');
+  };
+  recognition.onend = () => { if (isRecording) stopMicro(); };
+  recognition.start();
+}
+
+function stopMicro() {
+  isRecording = false;
+  try { recognition && recognition.stop(); } catch(e) {}
+  document.getElementById('btn-micro').className = 'btn-micro';
+  document.getElementById('mic-label').textContent = 'PARLER';
+}
+
+function setStatus(txt, cls) {
+  const el = document.getElementById('status-text');
+  el.textContent = txt;
+  el.className = 'status-text' + (cls ? ' ' + cls : '');
+}
+
+// IA ANALYSE
+async function analyserIA(texte) {
+  document.getElementById('btn-micro').className = 'btn-micro thinking';
+  document.getElementById('mic-label').textContent = '...';
+  setStatus('🤖 Analyse en cours...', 'thinking');
+
+  const maintenant = heureActuelle();
+  const aujourdhui = jourActuel();
+
+  const prompt = `Tu es un assistant expert pour chauffeur de taxi conventionné en France (Seine-et-Marne 77).
+Tu dois analyser un texte dicté naturellement par un chauffeur et extraire les informations d'une course à céder.
+
+CONTEXTE IMPORTANT:
+- Heure actuelle: ${maintenant}
+- Jour actuel: ${aujourdhui}
+- Si le chauffeur dit "maintenant", "immédiatement", "tout de suite", "il est prêt", "elle est prête", "le client attend" → heure = "${maintenant}" et immediat = true
+- Si le chauffeur dit "demain" → utilise le jour suivant
+- Le chauffeur peut parler très naturellement, dans n'importe quel ordre
+- "PC" ou "prise en charge" = heure de ramassage du patient
+- "HDJ" = hôpital de jour
+- "100%" ou "cent pour cent" ou "100" = prise en charge totale
+- "fauteuil", "FR", "handicapé" = fauteuil roulant
+- Le nom du patient peut être dit avant ou après les autres infos
+- Les villes peuvent être abrégées (Fontaine = Fontainebleau, Saint-Louis = Hôpital Saint-Louis Paris)
+
+Réponds UNIQUEMENT en JSON valide, sans texte avant ni après, sans backticks.
+
+Texte dicté: "${texte}"
+
+JSON à retourner:
+{
+  "jour": "ex: Lundi 23 ou vide si non mentionné",
+  "heure": "ex: 9h30 ou heure actuelle si immédiat",
+  "immediat": true ou false,
+  "depart": "ville ou adresse de départ",
+  "arrivee": "destination complète",
+  "km": "nombre ou vide",
+  "type": "HDJ ou Retour HDJ ou Dépose ou Consultation ou Retour",
+  "bt": "bt ok ou bt par mail ou bt à récup.",
+  "pec": "100 ou 65 ou vide",
+  "fauteuil": "oui ou non",
+  "patient_nom": "prénom et/ou nom ou vide",
+  "patient_info": "info complémentaire ou vide"
+}`;
+
+  try {
+    const resp = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 600,
+        messages: [{ role: 'user', content: prompt }]
+      })
+    });
+    const data = await resp.json();
+    const raw = data.content[0].text.trim().replace(/```json|```/g, '').trim();
+    const infos = JSON.parse(raw);
+    remplir(infos);
+    setStatus('✅ Vérifiez et complétez si besoin', 'ok');
+  } catch(e) {
+    setStatus('❌ Erreur — remplissez manuellement', '');
+    toast('Erreur IA');
+    afficherCartes();
+  }
+  document.getElementById('btn-micro').className = 'btn-micro';
+  document.getElementById('mic-label').textContent = 'PARLER';
+}
+
+function remplir(infos) {
+  const set = (id, val) => { if (val) document.getElementById(id).value = val; };
+
+  // Jour
+  if (infos.immediat) {
+    document.getElementById('f-jour').value = jourActuel();
+    document.getElementById('f-heure').value = heureActuelle();
+    document.getElementById('badge-imm').style.display = 'inline-block';
+    isImmediат = true;
+  } else {
+    set('f-jour', infos.jour);
+    set('f-heure', infos.heure);
+    document.getElementById('badge-imm').style.display = 'none';
+    isImmediат = false;
+  }
+
+  set('f-depart', infos.depart);
+  set('f-arrivee', infos.arrivee);
+  set('f-km', infos.km);
+  set('f-patient-nom', infos.patient_nom);
+  set('f-patient-info', infos.patient_info);
+
+  if (infos.type) setToggle('tg-type', infos.type);
+  if (infos.bt) setToggle('tg-bt', infos.bt);
+  if (infos.pec) setToggle('tg-pec', infos.pec);
+  setToggle('tg-fr', infos.fauteuil === 'oui' ? 'fauteuil' : '');
+
+  afficherCartes();
+}
+
+function afficherCartes() {
+  document.getElementById('card-course').className = 'card visible';
+  document.getElementById('card-patient').className = 'card visible';
+  document.getElementById('zone-generer').style.display = 'block';
+  setTimeout(() => document.getElementById('card-course').scrollIntoView({ behavior: 'smooth', block: 'start' }), 200);
+}
+
+// GMAIL SEARCH via Claude API
+async function chercherGmail() {
+  const nom = document.getElementById('f-patient-nom').value.trim();
+  if (!nom) { toast('⚠️ Entrez d\'abord le nom du patient'); return; }
+
+  document.getElementById('gr-loading').className = 'gr-loading visible';
+  document.getElementById('gmail-result').className = 'gmail-result';
+
+  try {
+    const prompt = `Tu as accès aux emails Gmail de l'utilisateur. 
+Cherche dans les emails récents les informations concernant le patient "${nom}".
+Il s'agit d'un patient transporté par taxi conventionné. 
+Cherche son numéro de téléphone et son adresse dans les bons de transport, confirmations de rendez-vous ou tout autre email.
+
+Réponds UNIQUEMENT en JSON:
+{
+  "trouve": true ou false,
+  "nom_complet": "nom complet trouvé ou vide",
+  "telephone": "numéro de téléphone ou vide", 
+  "adresse": "adresse complète ou vide",
+  "source": "description courte de l'email source"
+}`;
+
+    const resp = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 400,
+        messages: [{ role: 'user', content: prompt }],
+        mcp_servers: [{ type: 'url', url: 'https://gmail.mcp.claude.com/mcp', name: 'gmail' }]
+      })
+    });
+
+    const data = await resp.json();
+    const textBlock = data.content.find(b => b.type === 'text');
+    if (!textBlock) throw new Error('Pas de réponse');
+
+    const raw = textBlock.text.trim().replace(/```json|```/g, '').trim();
+    const result = JSON.parse(raw);
+
+    document.getElementById('gr-loading').className = 'gr-loading';
+
+    if (result.trouve && (result.telephone || result.adresse)) {
+      gmailData = result;
+      document.getElementById('gr-nom').textContent = result.nom_complet || nom;
+      document.getElementById('gr-tel').textContent = result.telephone || 'Numéro non trouvé';
+      document.getElementById('gr-adr').textContent = result.adresse || '';
+      document.getElementById('gmail-result').className = 'gmail-result visible';
+      toast('✅ Infos trouvées dans Gmail !');
+    } else {
+      toast('⚠️ ' + nom + ' non trouvé dans Gmail');
+    }
+
+  } catch(e) {
+    document.getElementById('gr-loading').className = 'gr-loading';
+    toast('❌ Erreur Gmail — saisissez manuellement');
+  }
+}
+
+function utiliserGmail() {
+  if (!gmailData) return;
+  if (gmailData.telephone) document.getElementById('f-patient-tel').value = gmailData.telephone;
+  if (gmailData.adresse) document.getElementById('f-patient-adr').value = gmailData.adresse;
+  if (gmailData.nom_complet) document.getElementById('f-patient-nom').value = gmailData.nom_complet;
+  document.getElementById('gmail-result').className = 'gmail-result';
+  toast('✅ Infos importées !');
+}
+
+// MESSAGES
+function genererMessages() {
+  const jour = document.getElementById('f-jour').value.trim();
+  const heure = document.getElementById('f-heure').value.trim();
+  const depart = document.getElementById('f-depart').value.trim() || '?';
+  const arrivee = document.getElementById('f-arrivee').value.trim() || '?';
+  const km = document.getElementById('f-km').value.trim();
+  const monNum = document.getElementById('mon-numero').value.trim();
+  const patNom = document.getElementById('f-patient-nom').value.trim();
+  const patTel = document.getElementById('f-patient-tel').value.trim();
+  const patAdr = document.getElementById('f-patient-adr').value.trim();
+  const patInfo = document.getElementById('f-patient-info').value.trim();
+  const type = getToggle('tg-type');
+  const bt = getToggle('tg-bt');
+  const pec = getToggle('tg-pec');
+  const fr = getToggle('tg-fr');
+  const pecTxt = pec === '100' ? '💯' : pec === '65' ? '65%' : '';
+  const heureAff = isImmediат ? `⚡ ${heure} (MAINTENANT)` : heure;
+
+  let pub = '';
+  if (jour) pub += jour + '\n';
+  pub += `• Pc ${isImmediат ? '⚡ ' : ''}${heure} ${depart} ➡️ ${arrivee}`;
+  if (km) pub += ` ${km} km`;
+  pub += `\n${pecTxt} ${type} ${bt}`.trim();
+  if (fr) pub += `\n${fr}`;
+  if (monNum) pub += `\n${monNum}`;
+
+  let priv = `✅ Course confirmée\n━━━━━━━━━━━━━\n`;
+  if (patNom) priv += `👤 ${patNom}\n`;
+  if (patTel) priv += `📞 ${patTel}\n`;
+  if (patAdr) priv += `📍 ${patAdr}\n`;
+  priv += `━━━━━━━━━━━━━\n`;
+  if (jour) priv += `📅 ${jour} à ${heure}${isImmediат ? ' ⚡' : ''}\n`;
+  priv += `🚗 ${depart} ➡️ ${arrivee}\n`;
+  if (km) priv += `📏 ${km} km\n`;
+  priv += `🏥 ${type}`;
+  if (patInfo) priv += `\nℹ️ ${patInfo}`;
+
+  document.getElementById('msg-pub').textContent = pub;
+  document.getElementById('msg-priv').textContent = priv;
+  document.getElementById('card-messages').className = 'card visible';
+  document.getElementById('zone-generer').style.display = 'none';
+  setTimeout(() => document.getElementById('card-messages').scrollIntoView({ behavior: 'smooth', block: 'start' }), 200);
+}
+
+function waEnvoyer(type) {
+  const txt = document.getElementById(type === 'pub' ? 'msg-pub' : 'msg-priv').textContent;
+  window.open('https://wa.me/?text=' + encodeURIComponent(txt), '_blank');
+}
+
+function copier(id) {
+  const txt = document.getElementById(id).textContent;
+  navigator.clipboard.writeText(txt).then(() => toast('📋 Copié !')).catch(() => {
+    const ta = document.createElement('textarea');
+    ta.value = txt; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
+    toast('📋 Copié !');
+  });
+}
+
+function reset() {
+  ['f-jour','f-heure','f-depart','f-arrivee','f-km','f-patient-nom','f-patient-tel','f-patient-adr','f-patient-info'].forEach(id => document.getElementById(id).value = '');
+  ['card-course','card-patient','card-messages'].forEach(id => document.getElementById(id).className = 'card');
+  document.getElementById('zone-generer').style.display = 'none';
+  document.getElementById('transcript-box').className = 'transcript-box';
+  document.getElementById('gmail-result').className = 'gmail-result';
+  document.getElementById('badge-imm').style.display = 'none';
+  isImmediат = false;
+  gmailData = null;
+  setStatus('Appuyez pour dicter la course', '');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.className = 'toast show';
+  setTimeout(() => t.className = 'toast', 2500);
+}
+</script>
+</body>
+</html>
